@@ -226,7 +226,7 @@
                     id="inputChannelUrl"
                     type="url"
                     required
-                    placeholder="Enlace (.m3u8, .ts, .mp4, .mpg o página web de video)"
+                    placeholder="Enlace (.m3u8, .ts, .mp4, ?c=9710.m3u8 o página web)"
                     class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
                 >
 
@@ -448,7 +448,31 @@
             }
         }
 
-        function playPreviewAt(idx) {
+        async function resolveShortCodeUrlIfNeeded(rawUrl) {
+            const clean = String(rawUrl || '').trim();
+            const match = clean.match(/^(https?:\/\/[^?#]+)\/?\?(?:c|id|ch)=([a-zA-Z0-9_-]+)(?:\.m3u8)?$/i);
+            if (!match) return clean;
+
+            const baseRepo = match[1].replace(/\/index\.html$/i, '').replace(/\/$/, '');
+            const code = match[2];
+
+            try {
+                const localMap = JSON.parse(localStorage.getItem('dnplus_studio_short_map_v1') || 'null');
+                if (localMap && localMap[code]) return localMap[code];
+            } catch (e) {}
+
+            try {
+                const res = await fetch(`${baseRepo}/tv.json?t=${Date.now()}`);
+                if (res.ok) {
+                    const remoteMap = await res.json();
+                    if (remoteMap && remoteMap[code]) return remoteMap[code];
+                }
+            } catch (e) {}
+
+            return clean;
+        }
+
+        async function playPreviewAt(idx) {
             if (!channels.length) return;
             activePreviewIndex = ((idx % channels.length) + channels.length) % channels.length;
             const item = channels[activePreviewIndex];
@@ -469,9 +493,10 @@
                 previewMpegts = null;
             }
 
-            const cleanUrl = String(item.url || '').trim();
-            const isTs = /\.ts(\?|$)/i.test(cleanUrl) || /\/play\/|\/live\/.*\/\d+$/i.test(cleanUrl);
-            const isHls = /\.m3u8(\?|$)/i.test(cleanUrl);
+            const cleanUrl = await resolveShortCodeUrlIfNeeded(item.url);
+            const isShortLanding = /[?&](?:c|id|ch)=[a-zA-Z0-9_-]+(?:\.m3u8)?$/i.test(cleanUrl);
+            const isHls = !isShortLanding && (/\.m3u8(\?|$)/i.test(cleanUrl) || /\/hls\/|playlist\.m3u8|chunklist/i.test(cleanUrl));
+            const isTs = !isHls && !isShortLanding && (/\.ts(\?|$)/i.test(cleanUrl) || /\/live\/.*\/\d+$/i.test(cleanUrl));
             const isVideoFile = /\.(mp4|mpg|mpeg|webm|ogg|m4v|mov)(\?|$)/i.test(cleanUrl);
 
             if (!isTs && !isHls && !isVideoFile) {
@@ -563,15 +588,16 @@
             });
         }
 
-        function addSingleChannel(ev) {
+        async function addSingleChannel(ev) {
             ev.preventDefault();
             const titleEl = document.getElementById('inputChannelTitle');
             const urlEl = document.getElementById('inputChannelUrl');
             const title = String(titleEl?.value || '').trim();
-            const url = String(urlEl?.value || '').trim();
-            if (!title || !url) return;
+            const rawInputUrl = String(urlEl?.value || '').trim();
+            if (!title || !rawInputUrl) return;
 
-            channels.unshift({ title, url, category: selectedCategory });
+            const resolvedUrl = await resolveShortCodeUrlIfNeeded(rawInputUrl);
+            channels.unshift({ title, url: resolvedUrl, category: selectedCategory });
             saveChannels();
             if (titleEl) titleEl.value = '';
             if (urlEl) urlEl.value = '';
