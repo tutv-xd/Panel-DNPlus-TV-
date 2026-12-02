@@ -33,6 +33,14 @@
             background: rgba(56, 189, 248, 0.35);
             border-radius: 9999px;
         }
+        .neon-cta-btn {
+            background: linear-gradient(90deg, #9333ea 0%, #c026d3 50%, #ec4899 100%);
+            box-shadow: 0 10px 28px rgba(217, 70, 239, 0.35);
+        }
+        .neon-cta-btn:hover {
+            background: linear-gradient(90deg, #a855f7 0%, #d946ef 50%, #f43f5e 100%);
+            box-shadow: 0 12px 34px rgba(236, 72, 153, 0.48);
+        }
         #monitorContainer.tv-expanded-fs {
             position: fixed !important;
             inset: 0 !important;
@@ -64,13 +72,22 @@
                     <h1 class="text-sm sm:text-base font-black text-white truncate">
                         Panel Emisor • <span class="text-sky-400">Canal 5 DNPlus TV</span>
                     </h1>
-                    <p id="mqttPanelStatus" class="text-[11px] text-amber-300 font-semibold truncate">
+                    <p id="mqttPanelStatus" class="text-[11px] text-white font-semibold truncate">
                         Conectando con espectadores...
                     </p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
+                <a
+                    href="https://dnplustv.github.io/megapro-336/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="px-2.5 py-1.5 rounded-xl bg-purple-600/25 hover:bg-purple-600 border border-purple-400/40 text-purple-200 hover:text-white text-xs font-extrabold flex items-center gap-1 transition"
+                >
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Studio IPTV</span>
+                </a>
                 <span id="viewerCountBadge" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                     <span>En Línea</span>
@@ -242,8 +259,8 @@
             <!-- Extractor / Selector de Lista IPTV M3U -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
                 <div class="flex items-center justify-between gap-2">
-                    <h2 class="text-xs font-black text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> Agregar Lista IPTV / M3U
+                    <h2 class="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Agregar Lista IPTV / M3U
                     </h2>
                     <label class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer flex items-center gap-1 transition">
                         <i class="fa-solid fa-file-arrow-up"></i>
@@ -266,7 +283,7 @@
                     <button
                         type="button"
                         onclick="extractM3uChannels()"
-                        class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+                        class="neon-cta-btn text-white font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
                     >
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <span>Extraer y Elegir Uno a Uno</span>
@@ -285,7 +302,7 @@
                 <div id="m3uExtractorBox" class="hidden flex flex-col gap-2 pt-2 border-t border-slate-800">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-bold text-slate-300">
-                            Encontrados: <strong id="extractedTotalCount" class="text-amber-400">0</strong>
+                            Encontrados: <strong id="extractedTotalCount" class="text-white">0</strong>
                         </span>
                         <button type="button" onclick="closeExtractorBox()" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">
                             Cerrar
@@ -341,11 +358,29 @@
             peliculas: { label: 'Películas y Series', icon: 'fa-film', badge: 'bg-violet-600', activeBtn: 'bg-violet-600 text-white' },
             deportes: { label: 'Deportes', icon: 'fa-futbol', badge: 'bg-emerald-600', activeBtn: 'bg-emerald-600 text-white' },
             novelas: { label: 'Novelas', icon: 'fa-heart', badge: 'bg-rose-600', activeBtn: 'bg-rose-600 text-white' },
-            '247': { label: 'TV 24/7', icon: 'fa-infinity', badge: 'bg-amber-500 text-slate-950', activeBtn: 'bg-amber-500 text-slate-950' },
+            '247': { label: 'TV 24/7', icon: 'fa-infinity', badge: 'bg-fuchsia-600 text-white', activeBtn: 'bg-fuchsia-600 text-white' },
             musica: { label: 'Música', icon: 'fa-music', badge: 'bg-fuchsia-600', activeBtn: 'bg-fuchsia-600 text-white' },
             cultura: { label: 'Cultura', icon: 'fa-landmark', badge: 'bg-teal-600', activeBtn: 'bg-teal-600 text-white' },
             animados: { label: 'Animados', icon: 'fa-wand-sparkles', badge: 'bg-orange-600', activeBtn: 'bg-orange-600 text-white' }
         };
+
+        const DEFAULT_PANEL_CHANNELS = [
+            {
+                title: 'Unicanal PY HD',
+                url: 'https://tv.mitvparaguay.com/live/unicanal/playlist.m3u8',
+                category: 'tv'
+            },
+            {
+                title: 'Trece PY HD',
+                url: 'https://tv.mitvparaguay.com/live/trece/playlist.m3u8',
+                category: 'tv'
+            },
+            {
+                title: 'Canal 5 DNPlus Demo',
+                url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+                category: '247'
+            }
+        ];
 
         let noticeTimeout = null;
 
@@ -401,9 +436,13 @@
                     if (Array.isArray(sigObj?.channels) && sigObj.channels.length > 0) {
                         channels = sigObj.channels.filter((c) => c && c.url);
                         saveChannels();
+                        return;
                     }
                 }
             } catch (e) {}
+
+            channels = DEFAULT_PANEL_CHANNELS.map((c) => ({ ...c }));
+            saveChannels();
         }
 
         function setFormCategory(catKey) {
@@ -445,6 +484,55 @@
                 isPanelFs = false;
                 monitorContainer.classList.remove('tv-expanded-fs');
                 if (icon) icon.className = 'fa-solid fa-expand';
+            }
+        }
+
+        async function hydrateFromLegacyPanelUrl() {
+            const legacyCandidates = [
+                'https://tutv-xd.github.io/Panel-DNPlus-TV-/dnplus-canal5.m3u',
+                'https://tutv-xd.github.io/Panel-DNPlus-TV-/canales.m3u',
+                'https://tutv-xd.github.io/Panel-DNPlus-TV-/tv.json'
+            ];
+            for (let i = 0; i < legacyCandidates.length; i++) {
+                try {
+                    const res = await fetch(`${legacyCandidates[i]}?t=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const txt = await res.text();
+                    const trimmed = txt.trim();
+                    if (!trimmed) continue;
+
+                    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+                        const parsed = JSON.parse(trimmed);
+                        const list = Array.isArray(parsed)
+                            ? parsed
+                            : (Array.isArray(parsed?.channels) ? parsed.channels : []);
+                        const valid = list.filter((c) => c && c.url).map((c) => ({
+                            title: String(c.title || 'Canal 5'),
+                            url: String(c.url).trim(),
+                            category: PANEL_CATS[c.category] ? c.category : 'tv'
+                        }));
+                        if (valid.length > 0) {
+                            channels = valid;
+                            saveChannels();
+                            renderSavedChannelsList();
+                            playPreviewAt(0);
+                            return;
+                        }
+                    } else if (trimmed.includes('#EXTM3U') || trimmed.includes('#EXTINF')) {
+                        const parsedM3u = parseM3uText(trimmed);
+                        if (parsedM3u.length > 0) {
+                            channels = parsedM3u.map((it) => ({
+                                title: it.title,
+                                url: it.url,
+                                category: 'tv'
+                            }));
+                            saveChannels();
+                            renderSavedChannelsList();
+                            playPreviewAt(0);
+                            return;
+                        }
+                    }
+                } catch (e) {}
             }
         }
 
@@ -667,143 +755,34 @@
                 lines.push(`#EXTINF:-1 tvg-name="${safeTitle}" group-title="${safeGroup}",${safeTitle}`);
                 lines.push(String(ch.url || '').trim());
             });
-            const blob = new Blob([lines.join('\n') + '\n'], { type: 'audio/x-mpegurl;charset=utf-8' });
-            const downloadUrl = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = downloadUrl;
-            a.download = 'dnplus-canal5.m3u';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
-            showPanelNotice('Archivo dnplus-canal5.m3u descargado', 2200);
-        }
+            const rawM3u = lines.join('\r\n') + '\r\n';
+            const isInAppWebView = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|wv\)/i.test(navigator.userAgent || '');
 
-        function clearAllSavedChannels() {
-            channels = [];
-            saveChannels();
-            renderSavedChannelsList();
-            const payload = JSON.stringify({ action: 'clear_all', timestamp: Date.now() });
-            try { localStorage.setItem('dnplus_live_signal', payload); } catch (e) {}
-            mqttClients.forEach((c) => {
-                if (c && c.connected) {
-                    MQTT_TOPICS.forEach((t) => c.publish(t, payload, { retain: true }));
-                }
-            });
-            showPanelNotice('Lista borrada en panel y espectadores', 2200);
-        }
-
-        function parseM3uText(text) {
-            const lines = String(text || '').split(/\r?\n/);
-            const results = [];
-            let pendingTitle = '';
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i].trim();
-                if (!line) continue;
-                if (line.startsWith('#EXTINF')) {
-                    const commaIdx = line.lastIndexOf(',');
-                    pendingTitle = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : '';
-                } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
-                    results.push({
-                        title: pendingTitle || `Canal ${results.length + 1}`,
-                        url: line
-                    });
-                    pendingTitle = '';
-                }
-            }
-            return results;
-        }
-
-        async function fetchM3uWithCorsFallback(targetUrl) {
-            const proxies = [
-                { url: targetUrl, json: false },
-                { url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, json: true },
-                { url: `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, json: false },
-                { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, json: false },
-                { url: `https://thingproxy.freeboard.io/fetch/${targetUrl}`, json: false },
-                { url: `https://api.cors.lol/?url=${encodeURIComponent(targetUrl)}`, json: false }
-            ];
-
-            for (let i = 0; i < proxies.length; i++) {
-                try {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), 7000);
-                    const res = await fetch(proxies[i].url, { signal: controller.signal });
-                    clearTimeout(timer);
-                    if (!res.ok) continue;
-
-                    let txt = '';
-                    if (proxies[i].json) {
-                        const data = await res.json();
-                        txt = String(data?.contents || '');
-                    } else {
-                        txt = await res.text();
-                    }
-
-                    const trimmed = txt.trim();
-                    const isHtmlPage = /^<!doctype html|^<html/i.test(trimmed);
-                    if (!isHtmlPage && trimmed && (trimmed.includes('#EXTM3U') || trimmed.includes('#EXTINF'))) {
-                        return trimmed;
-                    }
-                } catch (err) {}
-            }
-            throw new Error('BLOCKED_BY_CLOUDFLARE');
-        }
-
-        async function resolveM3uInput() {
-            const raw = String(document.getElementById('iptvRawInput')?.value || '').trim();
-            if (!raw) return [];
-            if (/^https?:\/\//i.test(raw) && !raw.includes('\n')) {
-                showPanelNotice('Conectando con el servidor M3U...', 4000);
-                try {
-                    const txt = await fetchM3uWithCorsFallback(raw);
-                    return parseM3uText(txt);
-                } catch (err) {
-                    const box = document.getElementById('m3uExtractorBox');
-                    const listEl = document.getElementById('extractedM3uList');
-                    const countEl = document.getElementById('extractedTotalCount');
-                    if (countEl) countEl.textContent = 'Bloqueado por servidor';
-                    if (box) box.classList.remove('hidden');
-                    if (listEl) {
-                        listEl.innerHTML = `
-                            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 flex flex-col gap-2">
-                                <p class="font-bold">Este servidor bloquea la lectura automática desde la web.</p>
-                                <p class="text-[11px] text-slate-300">1. Toca el botón verde para descargar el archivo <strong>.m3u</strong> a tu dispositivo.<br>2. Luego tócalo en <strong>"Subir .M3U"</strong> arriba a la derecha.</p>
-                                <a href="${raw}" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-center flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-download"></i>
-                                    <span>Descargar Archivo .M3U Directo</span>
-                                </a>
-                            </div>
-                        `;
-                    }
-                    throw err;
-                }
-            }
-            return parseM3uText(raw);
-        }
-
-        function handleM3uFileUpload(ev) {
-            const file = ev.target?.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                const input = document.getElementById('iptvRawInput');
-                if (input) input.value = String(reader.result || '');
-                extractM3uChannels();
-            };
-            reader.readAsText(file);
-        }
-
-        async function extractM3uChannels() {
             try {
-                extractedItems = await resolveM3uInput();
-                const box = document.getElementById('m3uExtractorBox');
-                const countEl = document.getElementById('extractedTotalCount');
-                if (countEl) countEl.textContent = String(extractedItems.length);
-                if (box) box.classList.remove('hidden');
-                renderExtractedM3uList();
+                const blob = new Blob([rawM3u], { type: 'application/octet-stream' });
+                const downloadUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = 'dnplus-canal5.m3u';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
             } catch (e) {
-                showPanelNotice('No se pudo leer la lista M3U', 2400);
+                const dataUrl = 'data:application/octet-stream;charset=utf-8,' + encodeURIComponent(rawM3u);
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = 'dnplus-canal5.m3u';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+
+            if (isInAppWebView) {
+                showPanelNotice('Si estás en app externa, abre en Chrome para guardar en Descargas', 3200);
+            } else {
+                showPanelNotice('Archivo dnplus-canal5.m3u descargado', 2200);
             }
         }
 
@@ -913,6 +892,7 @@
                 playPreviewAt(0);
             }
             initPanelMqtt();
+            hydrateFromLegacyPanelUrl();
         });
     </script>
 </body>
