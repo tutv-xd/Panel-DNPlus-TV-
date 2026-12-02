@@ -136,7 +136,7 @@
                 </button>
             </div>
 
-            <!-- Lista de Canales Guardados en el Panel (Con botón Borrar individual y Borrar Todos) -->
+            <!-- Lista de Canales Guardados en el Panel -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-3.5 flex flex-col gap-2.5 shadow-xl">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
@@ -169,7 +169,7 @@
         <!-- Columna Derecha: Formulario Rápido + Extractor IPTV -->
         <section class="lg:col-span-6 flex flex-col gap-4">
 
-            <!-- Formulario Agregar Canal / Película / Música / Cultura / Animado -->
+            <!-- Formulario Agregar Canal -->
             <form onsubmit="addSingleChannel(event)" class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
@@ -178,7 +178,7 @@
                     <span class="text-[10px] text-slate-400">8 Categorías</span>
                 </div>
 
-                <!-- Selector de 8 Categorías para Espectadores y Lista IPTV -->
+                <!-- Selector de 8 Categorías -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                     <button type="button" onclick="setFormCategory('tv')" id="catBtn-tv" class="py-2 px-2 rounded-xl bg-sky-600 text-white text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition">
                         <i class="fa-solid fa-tv"></i>
@@ -226,7 +226,7 @@
                     id="inputChannelUrl"
                     type="url"
                     required
-                    placeholder="Enlace (.m3u8, .ts, .mp4, ?c=9710.m3u8 o página web)"
+                    placeholder="Enlace (.m3u8, /index.html/1, ?c=1.m3u8 o página web)"
                     class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
                 >
 
@@ -448,26 +448,60 @@
             }
         }
 
+        function parseShortCodeInfo(rawUrl) {
+            const clean = String(rawUrl || '').trim();
+            const queryMatch = clean.match(/^(https?:\/\/[^?#]+)\/?\?(?:c|id|ch)=([a-zA-Z0-9_-]+)(?:\.m3u8)?$/i);
+            if (queryMatch) {
+                return {
+                    baseRepo: queryMatch[1].replace(/\/index\.html$/i, '').replace(/\/$/, ''),
+                    code: queryMatch[2]
+                };
+            }
+            const pathMatch = clean.match(/^(https?:\/\/[^?#]+?\/C5)(?:\/index\.html)?\/(\d{1,4})\/?$/i);
+            if (pathMatch) {
+                return {
+                    baseRepo: pathMatch[1].replace(/\/$/, ''),
+                    code: pathMatch[2]
+                };
+            }
+            return null;
+        }
+
+        function isShortCodeLink(u) {
+            return Boolean(parseShortCodeInfo(u));
+        }
+
         async function resolveShortCodeUrlIfNeeded(rawUrl) {
             const clean = String(rawUrl || '').trim();
-            const match = clean.match(/^(https?:\/\/[^?#]+)\/?\?(?:c|id|ch)=([a-zA-Z0-9_-]+)(?:\.m3u8)?$/i);
-            if (!match) return clean;
+            const info = parseShortCodeInfo(clean);
+            if (!info) return clean;
 
-            const baseRepo = match[1].replace(/\/index\.html$/i, '').replace(/\/$/, '');
-            const code = match[2];
+            const { baseRepo, code } = info;
 
             try {
                 const localMap = JSON.parse(localStorage.getItem('dnplus_studio_short_map_v1') || 'null');
-                if (localMap && localMap[code]) return localMap[code];
-            } catch (e) {}
-
-            try {
-                const res = await fetch(`${baseRepo}/tv.json?t=${Date.now()}`);
-                if (res.ok) {
-                    const remoteMap = await res.json();
-                    if (remoteMap && remoteMap[code]) return remoteMap[code];
+                if (localMap && localMap[code] && !isShortCodeLink(localMap[code])) {
+                    return String(localMap[code]).trim();
                 }
             } catch (e) {}
+
+            const candidateUrls = [
+                `${baseRepo}/tv.json?t=${Date.now()}`,
+                `https://dnplustv.github.io/C5/tv.json?t=${Date.now()}`
+            ];
+
+            for (let i = 0; i < candidateUrls.length; i++) {
+                try {
+                    const res = await fetch(candidateUrls[i], { cache: 'no-store' });
+                    if (res.ok) {
+                        const remoteMap = await res.json();
+                        if (remoteMap && remoteMap[code]) {
+                            const resolved = String(remoteMap[code]).trim();
+                            if (resolved && !isShortCodeLink(resolved)) return resolved;
+                        }
+                    }
+                } catch (e) {}
+            }
 
             return clean;
         }
@@ -493,11 +527,17 @@
                 previewMpegts = null;
             }
 
-            const cleanUrl = await resolveShortCodeUrlIfNeeded(item.url);
-            const isShortLanding = /[?&](?:c|id|ch)=[a-zA-Z0-9_-]+(?:\.m3u8)?$/i.test(cleanUrl);
+            const originalUrl = String(item.url || '').trim();
+            const resolvedUrl = await resolveShortCodeUrlIfNeeded(originalUrl);
+            const cleanUrl = resolvedUrl;
+            const isShortLanding = isShortCodeLink(cleanUrl);
             const isHls = !isShortLanding && (/\.m3u8(\?|$)/i.test(cleanUrl) || /\/hls\/|playlist\.m3u8|chunklist/i.test(cleanUrl));
             const isTs = !isHls && !isShortLanding && (/\.ts(\?|$)/i.test(cleanUrl) || /\/live\/.*\/\d+$/i.test(cleanUrl));
             const isVideoFile = /\.(mp4|mpg|mpeg|webm|ogg|m4v|mov)(\?|$)/i.test(cleanUrl);
+
+            if (isShortLanding) {
+                showPanelNotice('Código no encontrado en tv.json', 2500);
+            }
 
             if (!isTs && !isHls && !isVideoFile) {
                 if (previewVideo) {
