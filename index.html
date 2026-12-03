@@ -759,7 +759,7 @@
             const isInAppWebView = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|wv\)/i.test(navigator.userAgent || '');
 
             try {
-                const blob = new Blob([rawM3u], { type: 'application/octet-stream' });
+                const blob = new Blob([rawM3u], { type: 'text/plain;charset=utf-8' });
                 const downloadUrl = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = downloadUrl;
@@ -770,7 +770,7 @@
                 document.body.removeChild(a);
                 setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
             } catch (e) {
-                const dataUrl = 'data:application/octet-stream;charset=utf-8,' + encodeURIComponent(rawM3u);
+                const dataUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(rawM3u);
                 const a = document.createElement('a');
                 a.href = dataUrl;
                 a.download = 'dnplus-canal5.m3u';
@@ -782,7 +782,7 @@
             if (isInAppWebView) {
                 showPanelNotice('Si estás en app externa, abre en Chrome para guardar en Descargas', 3200);
             } else {
-                showPanelNotice('Archivo dnplus-canal5.m3u descargado', 2200);
+                showPanelNotice('Listo: dnplus-canal5.m3u guardado en Descargas', 2400);
             }
         }
 
